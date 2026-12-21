@@ -1,0 +1,101 @@
+function panelVarmero(demo){
+ 'use strict';
+ if(!demo){
+  if(window.top!==window||location.origin!=='https://serwis.varmero.pl'){alert('Otwórz serwis.varmero.pl i wybierz Urządzenia → Serwis. Kliknij zakładkę dopiero na liście zleceń.');return}
+  if(!document.querySelector('#repairListTable')?.getClientRects().length){alert('Najpierw zaloguj się i otwórz Urządzenia → Serwis. Następnie kliknij zakładkę jeszcze raz.');return}
+ }
+ if(document.getElementById('fp-varmero-dialog'))return;
+ const host=document.createElement('div');host.id='fp-varmero-dialog';document.body.appendChild(host);
+ const root=host.attachShadow({mode:'closed'});
+ root.innerHTML='<style>:host{all:initial}*{box-sizing:border-box}dialog{border:none;border-radius:20px;padding:0;width:min(540px,95vw);max-height:94vh;color:#10293d;background:white;font:14px/1.45 "Segoe UI",sans-serif;box-shadow:0 20px 70px #10293d55;color-scheme:light}dialog::backdrop{background:#0b223d88}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;background:#10293d;color:white}header small{color:#8de1cb;font-weight:600;letter-spacing:1px}h2{font-size:21px;margin:2px 0 0}main{padding:20px 22px;display:grid;gap:14px}input,select,button{font:inherit;color:inherit;min-width:0;padding:9px 10px;border:1px solid #bacbd5;border-radius:8px;background:white}input:focus,select:focus,button:focus-visible{outline:2px solid #007b68}label{display:grid;font-size:13px;font-weight:600;gap:4px}input,select{font-weight:400;width:100%;font-size:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.check{display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer}.check input{width:17px;height:17px;flex-shrink:0;accent-color:#007360}button{cursor:pointer;font-weight:600}button:disabled{opacity:.55;cursor:default}#close{background:transparent;border:none;font-size:22px;padding:4px 8px}#pick{text-align:center;background:#edf9f5;color:#056257;padding:14px;border:1.5px dashed #7bbaae;overflow-wrap:anywhere}#next{background:#006c60;border-color:#006c60;color:white;padding:11px 16px}footer{position:sticky;bottom:0;background:#f5f8fa;color:#10293d;border-top:1px solid #e1e9ee}p{margin:0;color:#52667c;font-size:13px}#msg{white-space:pre-line;background:#e6f7ef;color:#075e48;padding:13px;border-radius:10px;overflow-wrap:anywhere}#msg.err{background:#fff1dd;color:#80420f}[hidden]{display:none!important}#file{display:none}.stack{display:grid;gap:12px}@media(max-width:420px){.grid{grid-template-columns:1fr}footer{flex-wrap:wrap}}</style>'+
+ '<dialog aria-labelledby="heading"><header><div><small>'+(demo?'PRZYKŁAD · DANE FIKCYJNE':'PROTOKOŁY · VARMERO')+'</small><h2 id="heading">Pierwsze uruchomienie</h2></div><button id="close" aria-label="Zamknij">×</button></header>'+
+ '<form><main><input id="file" type="file" accept=".pdf,application/pdf"><button type="button" id="pick">Wybierz PDF lub przeciągnij go tutaj</button><p id="tip">Sprawdź dane z nazwy PDF. Jeśli adres nie ma ulicy, zostaw to pole puste.</p>'+
+ '<div class="grid"><label>Miejscowość<input id="city" required maxlength="100"></label><label>Ulica<input id="street" maxlength="120"></label><label>Numer budynku<input id="houseNumber" required maxlength="22"></label><label>Kod pocztowy<input id="postCode" placeholder="Opcjonalnie" pattern="[0-9]{2}-[0-9]{3}"></label></div>'+
+ '<div id="msg" role="status" hidden></div><div class="stack" id="details" hidden><label>Pompa podłączona do sieci<select id="net"><option value="">Wybierz odpowiedź</option><option value="yes">Tak</option><option value="no">Nie</option></select></label><label id="offline" class="check" hidden><input type="checkbox" id="offlineOk">Brak połączenia wpisano w protokole.</label><div class="grid"><label>Notatka<input id="notes"></label><label>Notatka wewnętrzna<input id="internal"></label></div><label class="check"><input type="checkbox" id="ok">Sprawdziłem adres, podpisy i kompletność protokołu.</label></div>'+
+ '<p id="safe">Samo wyszukanie adresu nie dołącza pliku. Zgody i końcowe zatwierdzenie pozostają po Twojej stronie.</p></main><footer><button type="button" id="cancel">Anuluj</button><button type="submit" id="next">Wyszukaj zlecenie</button></footer></form></dialog>';
+ const $=id=>root.getElementById(id),dialog=root.querySelector('dialog'),form=root.querySelector('form');
+ const keys=['city','street','houseNumber','postCode'],val=k=>$(k).value.trim();
+ let file=null,hit=null,busy=false,done=false;
+ function exit(){if(busy)return;dialog.close();host.remove();file=null}
+ $('close').onclick=$('cancel').onclick=exit;
+ dialog.oncancel=e=>{e.preventDefault();exit()};
+ function say(s,error=false){$('msg').hidden=false;$('msg').className=error?'err':'';$('msg').textContent=s;$('msg').scrollIntoView({block:'nearest'})}
+ function reset(){
+  hit=null;$('details').hidden=true;$('msg').hidden=true;$('next').textContent='Wyszukaj zlecenie';
+  $('net').value=$('notes').value=$('internal').value='';$('ok').checked=$('offlineOk').checked=false;$('offline').hidden=true;
+ }
+ keys.forEach(k=>$(k).oninput=reset);
+ async function pick(files){
+  if(busy||demo)return;
+  reset();file=null;
+  $('pick').textContent='Wybierz PDF lub przeciągnij go tutaj';
+  const f=files[0];
+  if(!f||files.length!==1||!f.name.toLowerCase().endsWith('.pdf')||f.size>30*1024*1024)return say('Wybierz jeden dokument PDF do 30 MB.',true);
+  busy=true;
+  try{
+   if(await f.slice(0,5).text()!=='%PDF-')return say('Ten plik nie jest dokumentem PDF.',true);
+   file=f;$('pick').textContent=f.name+' · Zmień plik';
+   keys.forEach(k=>$(k).value='');
+   const [line,town]=f.name.replace(/\.pdf$/i,'').replace(/_/g,' ').split(/\s+gm(?:ina)?\.?\s*/i);
+   const [address,city]=line.split(',').map(x=>x.trim());
+   const m=address.match(/^(.+?)\s+(\d+\s*[a-zA-Z]?(?:[\/-]\d+[a-zA-Z]?)?)$/);
+   if(m){
+    const street=m[1].replace(/^ul\.?\s+/i,'').trim(),place=city||town?.trim();
+    const isStreet=!!place||/^ul\.?\s/i.test(m[1]);
+    $('city').value=place||(isStreet?'':street);
+    $('street').value=isStreet&&street.toLowerCase()!==place?.toLowerCase()?street:'';
+    $('houseNumber').value=m[2].replace(/\s/g,'');
+   }
+   $('city').focus();
+  }catch{say('Nie udało się odczytać dokumentu. Wybierz go ponownie.',true)}
+  finally{busy=false}
+ }
+ $('pick').onclick=()=>$('file').click();
+ $('file').onchange=e=>pick(e.target.files);
+ dialog.ondragover=e=>e.preventDefault();
+ dialog.ondrop=e=>{e.preventDefault();pick(e.dataTransfer.files)};
+ $('net').onchange=()=>{
+  const offline=val('net')==='no';$('offline').hidden=!offline;$('offlineOk').checked=false;
+  const offlineText='Brak połączenia z siecią. Odnotowano w protokole.';
+  for(const k of ['notes','internal'])if(['',offlineText,'brak uwag'].includes(val(k)))$(k).value=offline?offlineText:val('net')?'brak uwag':'';
+ };
+ if(demo){
+  $('pick').disabled=true;$('pick').textContent='Lipowa 12 gm. Przykład.pdf';
+  $('tip').textContent='To interaktywny przykład. Wybierz „Wyszukaj zlecenie”, aby przejść dalej.';
+  $('city').value='Przykład';$('street').value='Lipowa';$('houseNumber').value='12';
+  keys.forEach(k=>$(k).readOnly=true);
+ }
+ form.onsubmit=async e=>{
+  e.preventDefault();if(busy)return;if(done)return exit();
+  if(!demo&&!file)return say('Najpierw wybierz protokół PDF.',true);
+  const a=Object.fromEntries(keys.map(k=>[k,val(k)])),assigned=hit&&/^przypis/i.test(hit.status);
+  if(hit&&!assigned){
+   if(!val('net')||!val('notes')||!val('internal')||!$('ok').checked)return say('Sprawdź podłączenie do sieci, obie notatki oraz kompletność dokumentu.',true);
+   if(val('net')==='no'&&(!$('offlineOk').checked||[val('notes'),val('internal')].some(s=>s.toLowerCase()==='brak uwag')))return say('Potwierdź wpis o braku sieci i uwzględnij go w obu notatkach.',true);
+  }
+  busy=true;
+  const controls=[...form.elements,$('close')].filter(n=>!n.disabled);controls.forEach(n=>n.disabled=true);
+  try{
+   if(!hit){
+    $('next').textContent='Szukam…';
+    const r=demo?{ref:'DEMO/01',status:'W trakcie',city:a.city,street:a.street,number:a.houseNumber}:await varmeroAction({...a,action:'find'});
+    if(r.error){reset();return say(r.error,true)}
+    hit=r;const first=/^przypis/i.test(r.status);
+    say([r.ref,r.status].join(' · ')+'\n'+[r.city,r.street,r.number,r.postcode].filter(Boolean).join(' ')+(first?'\nOtwórz zlecenie i po weryfikacji rozpocznij pracę ręcznie. Zamknij szczegóły i ponów wyszukiwanie.':'\nPorównaj z protokołem przed dołączeniem pliku.'));
+    $('details').hidden=first;
+    $('next').textContent=first?'Otwórz zlecenie':demo?'Pokaż wynik próby':'Uzupełnij i dołącz PDF';
+   }else if(demo){
+    done=true;$('details').hidden=true;$('next').textContent='Zakończ próbę';$('cancel').hidden=true;
+    say('Próba zakończona. W portalu zobaczysz obie notatki i PDF w formularzu. Sprawdź je, zanim samodzielnie zatwierdzisz uruchomienie. Żadne dane nie zostały wysłane.');
+   }else{
+    $('next').textContent='Otwieram…';
+    dialog.close();
+    const r=await varmeroAction({...a,ref:hit.ref,action:assigned?'assigned':'attach',notes:val('notes'),internal:val('internal'),file:file.name,scan:file});
+    if(r.error){dialog.showModal();reset();say(r.error+' Sprawdź portal przed ponowną próbą.',true)}
+    else{host.remove();file=null;if(r.begin)alert('Po sprawdzeniu adresu rozpocznij pracę w Varmero, zamknij szczegóły i ponownie uruchom skrót. PDF nie został dołączony.');else if(r.prepared)alert('PDF dołączony do formularza. Sprawdź dokument, notatki i zgody. Zlecenie nie zostało zatwierdzone.')}
+   }
+  }catch{if(host.isConnected&&!dialog.open)dialog.showModal();reset();say('Sprawdź formularz w Varmero przed ponowną próbą.',true)}
+  finally{busy=false;controls.forEach(n=>n.disabled=false)}
+ };
+ dialog.showModal();
+}

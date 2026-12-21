@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Protokoły Varmero · Pierwsze uruchomienia</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="znak.svg">
+<script defer src="portal.js"></script><script defer src="panel.js"></script><script defer src="start.js"></script>
+</head>
+<body>
+<header><nav><a href="./" class="brand"><img src="znak.svg" width="36" height="36" alt="">Protokoły <span>Varmero</span></a><div class="navlinks"><a href="rejestr.html" target="_blank" rel="noopener">Rejestr i Excel <span aria-hidden="true">↗</span></a><button type="button" id="faq">Pomoc</button></div></nav></header>
+<main>
+<section class="hero">
+<div class="copy">
+<div class="label"><i></i> Pierwsze uruchomienia</div>
+<h1>Dodaj protokół<br> w Varmero</h1>
+<p>Wybierz PDF, sprawdź adres i wskaż zlecenie. Skrót wypełni obie notatki i dołączy plik. Ty decydujesz, kiedy zatwierdzić zgłoszenie.</p>
+<button type="button" id="try"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Wypróbuj na przykładzie</button>
+</div>
+<div class="card">
+<div class="top"><b>Przygotuj przeglądarkę</b><span>Raz na komputerze</span></div>
+<div class="browser" aria-hidden="true"><div class="chrome"><em></em><em></em><em></em><div class="url">serwis.varmero.pl</div></div><div class="book"><span>☆</span> <div>Protokoły Varmero</div><svg viewBox="0 0 80 46"><path d="M73 40Q30 42 17 9M12 21l5-13 14 6"/></svg></div></div>
+<h2>Przeciągnij ten przycisk na pasek zakładek</h2>
+<a id="shortcut" draggable="true" class="cta" title="Protokoły Varmero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg>Protokoły Varmero<svg class="handle" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h.2M15 5h.2M8 12h.2M15 12h.2M8 19h.2M15 19h.2"/></svg></a>
+<p id="hint" role="status" tabindex="-1">Pokaż pasek w Chrome za pomocą <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd>.</p>
+</div>
+</section>
+<section class="steps"><div class="stepTitle"><h2>Jak dodać dokument</h2><a href="https://serwis.varmero.pl/" target="_blank" rel="noopener noreferrer" class="open">Otwórz Varmero <span aria-hidden="true">↗</span></a></div>
+<div class="flow">
+<article><b>1</b><div><h3>Otwórz listę zleceń</h3><p>Zaloguj się w portalu Varmero. Wybierz <strong>Urządzenia → Serwis</strong> i zamknij szczegóły poprzedniej sprawy.</p></div></article>
+<article><b>2</b><div><h3>Kliknij zakładkę</h3><p>Na pasku przeglądarki wybierz <strong>Protokoły Varmero</strong>. Dodaj jeden PDF i sprawdź dane odczytane z nazwy pliku.</p></div></article>
+<article><b>3</b><div><h3>Porównaj i dołącz</h3><p>Sprawdź numer zlecenia i adres. Wybierz <strong>Uzupełnij i dołącz PDF</strong>. Zgody oraz ostateczne zatwierdzenie pozostają ręczne.</p></div></article>
+</div></section>
+<section class="questions">
+<details><summary>Nie widzę paska zakładek lub skrót nie działa</summary><p>Użyj Chrome na komputerze. Pokaż pasek skrótem Ctrl + Shift + B (na Macu ⌘ + Shift + B). Przeciągnij zielony przycisk na ten pasek, a potem kliknij zapisaną zakładkę na liście „Serwis” w serwis.varmero.pl. Nie dodawaj tej strony przez gwiazdkę. Jeśli firma lub portal blokuje wykonywanie skryptów z zakładek, skorzystaj z ręcznej obsługi portalu. Nie zmieniaj zabezpieczeń przeglądarki.</p></details>
+<details><summary>Jak nazwać PDF i co zrobić, gdy nie ma wyników?</summary><p>Przykładowa nazwa to <strong>Lipowa 12 gm. Przykład.pdf</strong>. Skrót zaproponuje miejscowość „Przykład”, ulicę „Lipowa” i numer „12”. W razie potrzeby popraw te pola na podstawie skanu. Dla miejscowości bez ulicy zostaw ulicę pustą. Wyczyść inne filtry w tabeli. Przy wielu wynikach uzupełnij kod pocztowy. Dla statusu „Przypisano” najpierw ręcznie rozpocznij pracę w portalu.</p></details>
+<details><summary>Gdzie trafiają pliki i co robi skrót?</summary><p>Skrót zawiera kod wykonywany przez przeglądarkę tylko na liście zleceń portalu. Używa filtrów Varmero, odczytuje widoczne wyniki i wypełnia formularz po Twoim wyborze. Nie pobiera hasła. Po dołączeniu plik jest dostępny dla portalu. GitHub Pages nie otrzymuje skanów ani danych formularza. Zapisany skrót jest kopią. Aby go zaktualizować, zastąp go nowym z tej strony.</p></details>
+</section>
+<footer><span>Protokoły Varmero · Narzędzie pomocnicze</span><a href="https://github.com/mcyniak/varmero" rel="noopener noreferrer" target="_blank">Kod źródłowy ↗</a></footer>
+</main></body></html>

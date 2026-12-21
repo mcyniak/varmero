@@ -1,7 +1,6 @@
 'use strict';
 const shortcut=document.getElementById('shortcut');
-const url="javascript:"+encodeURIComponent("void (function(){"+varmeroAction.toString()+"\n("+panelVarmero.toString()+")(false)})();");
-shortcut.href=url;
+const url=shortcut.getAttribute('href');
 document.getElementById('export').onclick=()=>{
  const file='<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">\n<TITLE>Protokoły Varmero</TITLE>\n<H1>Bookmarks</H1>\n<DL><p>\n<DT><A HREF="'+url+'">Protokoły Varmero</A>\n</DL><p>';
  const a=document.createElement('a');

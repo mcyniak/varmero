@@ -121,6 +121,21 @@ async function varmeroAction(q){
  try{
   if(q.action==='find')return await find(q);
   if(q.action==='attach'||q.action==='assigned')return await attach();
+  if(q.action==='preview'){
+   const s=inspect();
+   must(closed()&&!s.loading&&addr.every(k=>s.filter(k)&&!s.filter(k).value),'Zamknij szczegóły i wyczyść filtry adresu w Varmero.');
+   const rows=s.rows.filter(r=>eligible(r)&&r.city&&r.houseNumber&&r.postCode);
+   const item=rows.find(r=>clean(r.taskStatusKey)==='w trakcie')||rows[0];
+   must(item,'Brak odpowiedniego otwartego zlecenia na widocznej stronie.');
+   const req=Object.fromEntries(addr.map(k=>[k,item[k]]));
+   try{
+    const hit=await find(req);
+    must(hit.ref===item.systemNumber,'Wynik nie jest jednoznaczny.');
+    return hit;
+   }finally{
+    if(closed())for(const k of addr){const el=inspect().filter(k);if(el?.value===req[k]&&el.value)input(el,'')}
+   }
+  }
   stop('Nieznana operacja.');
  }catch(e){return {error:e.publicMessage||'Sprawdź widok Serwis w Varmero i ponów wyszukiwanie.'}}
 }

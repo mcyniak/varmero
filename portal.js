@@ -121,6 +121,26 @@ async function varmeroAction(q){
  try{
   if(q.action==='find')return await find(q);
   if(q.action==='attach'||q.action==='assigned')return await attach();
+  if(q.action==='history'){
+   const s=inspect();
+   must(!s.loading&&closed(),'Zamknij szczegóły i poczekaj na załadowanie listy.');
+   return {items:s.rows.filter(r=>r.systemNumber&&r.city&&r.houseNumber&&
+    s.rows.filter(x=>x.systemNumber===r.systemNumber).length===1&&
+    clean(r.titleKey)==='pierwsze uruchomienie'&&
+    ['zakończone','zakończono','zakończony','zamknięte','zamknięto','zamknięty'].includes(clean(r.taskStatusKey)))
+    .map(r=>({ref:r.systemNumber,city:r.city,street:street(r.street)?r.street:'',number:r.houseNumber,postcode:r.postCode}))};
+  }
+  if(q.action==='completed'){
+   const s=inspect();
+   if(s.loading||!closed())return {refs:[]};
+   return {refs:q.pending.filter(p=>{
+    const same=s.rows.filter(x=>x.systemNumber===p.ref);
+    if(same.length!==1)return false;
+    const row=same[0];
+    return matches(row,p)&&clean(row.titleKey)==='pierwsze uruchomienie'&&
+     ['zakończone','zakończono','zakończony','zamknięte','zamknięto','zamknięty'].includes(clean(row.taskStatusKey));
+   }).map(p=>p.ref)};
+  }
   if(q.action==='preview'){
    const s=inspect();
    must(closed()&&!s.loading&&addr.every(k=>s.filter(k)&&!s.filter(k).value),'Zamknij szczegóły i wyczyść filtry adresu w Varmero.');

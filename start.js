@@ -9,9 +9,17 @@ document.getElementById('export').onclick=()=>{
 };
 function help(){
  const el=document.getElementById('hint');
- el.textContent='Przytrzymaj zielony przycisk i przeciągnij go na pasek zakładek u góry przeglądarki. Potem otwórz Varmero i kliknij zapisaną zakładkę.';
+ document.querySelector('.backup').open=true;
+ el.textContent='W Chrome otwórz menedżer zakładek (Ctrl + Shift + O) i wybierz ⋮ → Importuj zakładki. Wskaż pobrany plik HTML.';
  el.focus();
 }
-shortcut.addEventListener('click',e=>{e.preventDefault();help()});
+shortcut.addEventListener('click',e=>{e.preventDefault();document.getElementById('export').click();help()});
+shortcut.addEventListener('dragend',e=>{
+ const hint=document.getElementById('hint');
+ if(e.dataTransfer?.dropEffect==='none'){
+  hint.textContent='Sprawdź pasek zakładek. Jeśli skrótu tam nie ma, kliknij przycisk powyżej, aby pobrać plik HTML i zaimportować zakładkę.';
+  document.querySelector('.backup').open=true;
+ }else hint.textContent='Sprawdź zakładkę na liście Urządzenia → Serwis w Varmero. Wybierz „Test wyszukiwania bez PDF”.';
+});
 document.getElementById('try').onclick=()=>panelVarmero(true);
 document.getElementById('faq').onclick=()=>{const el=document.querySelector('.questions details');el.open=true;el.scrollIntoView({behavior:'smooth'})};

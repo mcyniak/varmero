@@ -1,5 +1,5 @@
 /**
- * Akcje API. Strona (ten sam Worker, pliki z public/) wysyła POST z treścią JSON { akcja, sesja, dane, google }
+ * Akcje API. Strona (GitHub Pages) wysyła POST z treścią JSON { akcja, sesja, dane, google }
  * jako text/plain (bez preflight CORS). Odpowiedź: { ok: true, wynik } albo { ok: false, blad, kod }.
  */
 import { KONFIG, STATUSY_VARMERO, ETAPY } from './konfig.js';

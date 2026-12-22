@@ -17,7 +17,7 @@ run_worker_first = ["/api", "/api/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "varmero-protokoly"
-database_id = "UZUPELNIJ_PO_WRANGLER_D1_CREATE"
+database_id = "f9c2d717-ea7c-4810-b168-e3cf2793e91e"
 
 # Synchronizacja statusów z portalem Varmero co godzinę (UTC).
 [triggers]

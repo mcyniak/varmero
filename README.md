@@ -4,7 +4,7 @@ Aplikacja internetowa do obsługi protokołów pierwszego uruchomienia pomp ciep
 odbiór i kontrola skanów, dodawanie do portalu serwis.varmero.pl, wpis w tabelach montażowych Google,
 rejestr uruchomień, monitorowanie statusów OEM i zestawienia do faktury dla OEM Energy.
 
-Pracownik dostaje jeden link: **https://varmero-protokoly.<konto>.workers.dev/** – loguje się firmowym kontem Google i pracuje.
+Pracownik dostaje jeden link: **https://varmero-protokoly.scyzoryk.workers.dev/** – loguje się firmowym kontem Google i pracuje.
 Nic nie instaluje, nie konfiguruje skryptów, zakładek ani folderów.
 
 > Ta wersja jest napisana od nowa (22.12.2026). Nie korzysta z poprzedniej wersji (skrót w Chrome, instalatory,

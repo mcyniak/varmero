@@ -7,16 +7,16 @@ function panelVarmero(demo){
  if(document.getElementById('fp-varmero-dialog'))return;
  const host=document.createElement('div');host.id='fp-varmero-dialog';document.body.appendChild(host);
  const root=host.attachShadow({mode:'closed'});
- root.innerHTML='<style>:host{all:initial}*{box-sizing:border-box}dialog{border:none;border-radius:20px;padding:0;width:min(540px,95vw);max-height:94vh;color:#10293d;background:white;font:14px/1.45 "Segoe UI",sans-serif;box-shadow:0 20px 70px #10293d55;color-scheme:light}dialog::backdrop{background:#0b223d88}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;background:#10293d;color:white}header small{color:#8de1cb;font-weight:600;letter-spacing:1px}h2{font-size:21px;margin:2px 0 0}main{padding:20px 22px;display:grid;gap:14px}input,select,button{font:inherit;color:inherit;min-width:0;padding:9px 10px;border:1px solid #bacbd5;border-radius:8px;background:white}input:focus,select:focus,button:focus-visible{outline:2px solid #007b68}label{display:grid;font-size:13px;font-weight:600;gap:4px}input,select{font-weight:400;width:100%;font-size:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.check{display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer}.check input{width:17px;height:17px;flex-shrink:0;accent-color:#007360}button{cursor:pointer;font-weight:600}button:disabled{opacity:.55;cursor:default}#close{background:transparent;border:none;font-size:22px;padding:4px 8px}#pick{text-align:center;background:#edf9f5;color:#056257;padding:14px;border:1.5px dashed #7bbaae;overflow-wrap:anywhere}#next{background:#006c60;border-color:#006c60;color:white;padding:11px 16px}footer{position:sticky;bottom:0;background:#f5f8fa;color:#10293d;border-top:1px solid #e1e9ee}p{margin:0;color:#52667c;font-size:13px}#msg{white-space:pre-line;background:#e6f7ef;color:#075e48;padding:13px;border-radius:10px;overflow-wrap:anywhere}#msg.err{background:#fff1dd;color:#80420f}[hidden]{display:none!important}#file{display:none}.stack{display:grid;gap:12px}@media(max-width:420px){.grid{grid-template-columns:1fr}footer{flex-wrap:wrap}}#accounts{display:grid;gap:12px;padding:20px}#accounts section{background:#edf9f5;padding:14px;border-radius:12px}#accounts textarea{width:100%;font:inherit;margin:10px 0}#accounts summary{cursor:pointer}#feedback,.item small{color:#006c60}.item{text-align:left;overflow-wrap:anywhere}.primary,#registry{background:#006c60;color:white}#accounts button{white-space:normal}</style>'+
+ root.innerHTML='<style>:host{all:initial}*{box-sizing:border-box}dialog{border:none;border-radius:20px;padding:0;width:min(540px,95vw);max-height:94vh;color:#10293d;background:white;font:14px/1.45 "Segoe UI",sans-serif;box-shadow:0 20px 70px #10293d55;color-scheme:light}dialog::backdrop{background:#0b223d88}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;background:#10293d;color:white}header small{color:#8de1cb;font-weight:600;letter-spacing:1px}h2{font-size:21px;margin:2px 0 0}main{padding:20px 22px;display:grid;gap:14px}input,select,button{font:inherit;color:inherit;min-width:0;padding:9px 10px;border:1px solid #bacbd5;border-radius:8px;background:white}input:focus,select:focus,button:focus-visible{outline:2px solid #007b68}label{display:grid;font-size:13px;font-weight:600;gap:4px}input,select{font-weight:400;width:100%;font-size:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.check{display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer}.check input{width:17px;height:17px;flex-shrink:0;accent-color:#007360}button{cursor:pointer;font-weight:600}button:disabled{opacity:.55;cursor:default}#close{background:transparent;border:none;font-size:22px;padding:4px 8px}#pick{text-align:center;background:#edf9f5;color:#056257;padding:14px;border:1.5px dashed #7bbaae;overflow-wrap:anywhere}#next{background:#006c60;border-color:#006c60;color:white;padding:11px 16px}footer{position:sticky;bottom:0;background:#f5f8fa;color:#10293d;border-top:1px solid #e1e9ee}p{margin:0;color:#52667c;font-size:13px}#msg{white-space:pre-line;background:#e6f7ef;color:#075e48;padding:13px;border-radius:10px;overflow-wrap:anywhere}#msg.err{background:#fff1dd;color:#80420f}[hidden]{display:none!important}#file{display:none}.stack{display:grid;gap:12px}@media(max-width:420px){.grid{grid-template-columns:1fr}footer{flex-wrap:wrap}}#audit,#pages,main{min-width:0}#audit details{min-width:0}#pages{overflow:auto;max-height:58vh}#audit summary{cursor:pointer;color:#006c60;font-weight:bold}#accounts{display:grid;gap:12px;padding:20px}#accounts section{background:#edf9f5;padding:14px;border-radius:12px}#accounts textarea{width:100%;font:inherit;margin:10px 0}#accounts summary{cursor:pointer}#feedback,.item small{color:#006c60}.item{text-align:left;overflow-wrap:anywhere}.primary,#registry{background:#006c60;color:white}#accounts button{white-space:normal}</style>'+
  '<dialog aria-labelledby="heading"><header><div><small>'+(demo?'PRZYKŁAD · DANE FIKCYJNE':'PROTOKOŁY · VARMERO')+'</small><h2 id="heading">Pierwsze uruchomienie</h2></div><button id="close" aria-label="Zamknij">×</button></header>'+
  '<div id="accounts" hidden></div><form autocomplete="off"><main><button type="button" id="registry">Rejestr gmin · Excel i e-mail do OEM</button><input id="file" type="file" accept=".pdf,application/pdf"><button type="button" id="pick">Wybierz PDF lub przeciągnij go tutaj</button><p id="tip">Adres możesz wyszukać bez pliku. Sprawdź dane z nazwy PDF. Jeśli adres nie ma ulicy, zostaw to pole puste.</p><button id="testSearch" type="button">Test wyszukiwania bez PDF</button>'+
  '<div class="grid"><label>Miejscowość<input id="city" required maxlength="100"></label><label>Ulica<input id="street" maxlength="120"></label><label>Numer budynku<input id="houseNumber" required maxlength="22"></label><label>Kod pocztowy<input id="postCode" placeholder="Opcjonalnie" pattern="[0-9]{2}-[0-9]{3}"></label></div>'+
- '<div id="msg" role="status" hidden></div><div class="stack" id="details" hidden><b>Dane do rozliczenia</b><div class="grid" id="billing"></div><p>Sprawdź gminę z nazwy PDF. Dane pozostaną w tym profilu Chrome w pamięci Varmero. Instalator i data są tylko dla firmy.</p><label>Pompa podłączona do sieci<select id="net"><option value="">Wybierz odpowiedź</option><option value="yes">Tak</option><option value="no">Nie</option></select></label><label id="offline" class="check" hidden><input type="checkbox" id="offlineOk">Brak połączenia wpisano w protokole.</label><div class="grid"><label>Notatka<input id="notes"></label><label>Notatka wewnętrzna<input id="internal"></label></div><label class="check"><input type="checkbox" id="ok">Sprawdziłem adres, podpisy i kompletność protokołu.</label></div>'+
+ '<div id="audit" class="stack" hidden></div><div id="msg" role="status" hidden></div><div class="stack" id="details" hidden><b>Dane do rozliczenia</b><div class="grid" id="billing"></div><p>Sprawdź gminę z nazwy PDF. Dane pozostaną w tym profilu Chrome w pamięci Varmero. Instalator i data są tylko dla firmy.</p><label>Pompa podłączona do sieci<select id="net"><option value="">Wybierz odpowiedź</option><option value="yes">Tak</option><option value="no">Nie</option></select></label><label id="offline" class="check" hidden><input type="checkbox" id="offlineOk">Brak połączenia wpisano w protokole.</label><div class="grid"><label>Notatka<input id="notes"></label><label>Notatka wewnętrzna<input id="internal"></label></div><label class="check"><input type="checkbox" id="ok">Sprawdziłem adres, podpisy i kompletność protokołu.</label></div>'+
  '<p id="safe">Samo wyszukanie adresu nie dołącza pliku. Zgody i końcowe zatwierdzenie pozostają po Twojej stronie.</p></main><footer><button type="button" id="cancel">Anuluj</button><button type="submit" id="next">Wyszukaj zlecenie</button></footer></form></dialog>';
  const $=id=>root.getElementById(id),dialog=root.querySelector('dialog'),form=root.querySelector('form');
  const keys=['city','street','houseNumber','postCode'],val=k=>$(k).value.trim();
  let file=null,hit=null,busy=false,done=false,entry;
- let registry;
+ const audit=scanControl(root);let registry;
  try{registry=registerOEM(demo,root)}catch{host.remove();alert('Sprawdź dostęp do pamięci witryny. Rejestr jest niedostępny.');return}
  function exit(){if(busy)return;dialog.close();host.remove();file=null}
  $('close').onclick=$('cancel').onclick=exit;
@@ -29,11 +29,11 @@ function panelVarmero(demo){
  keys.forEach(k=>$(k).oninput=reset);
  async function pick(files){
   if(busy||demo)return;
-  reset();file=null;
+  reset();audit.reset();file=null;
   $('pick').textContent='Wybierz PDF lub przeciągnij go tutaj';
   const f=files[0];
   if(!f||files.length!==1||!f.name.toLowerCase().endsWith('.pdf')||f.size>30*1024*1024)return say('Wybierz jeden dokument PDF do 30 MB.',true);
-  busy=true;
+  busy=true;$('next').disabled=$('registry').disabled=true;
   try{
    if(await f.slice(0,5).text()!=='%PDF-')return say('Ten plik nie jest dokumentem PDF.',true);
    file=f;$('pick').textContent=f.name+' · Zmień plik';
@@ -50,9 +50,9 @@ function panelVarmero(demo){
     $('street').value=isStreet&&street.toLowerCase()!==place?.toLowerCase()?street:'';
     $('houseNumber').value=m[2].replace(/\s/g,'');
    }
-   $('city').focus();
+   await audit.inspect(f);$('audit').scrollIntoView({block:'nearest'});
   }catch{say('Nie udało się odczytać dokumentu. Wybierz go ponownie.',true)}
-  finally{busy=false}
+  finally{busy=false;$('next').disabled=$('registry').disabled=false}
  }
  $('pick').onclick=()=>$('file').click();
  $('file').onchange=e=>pick(e.target.files);
@@ -60,8 +60,7 @@ function panelVarmero(demo){
  dialog.ondrop=e=>{e.preventDefault();if(!form.hidden)pick(e.dataTransfer.files)};
  $('net').onchange=()=>{
   const offline=val('net')==='no';$('offline').hidden=!offline;$('offlineOk').checked=false;
-  const offlineText='Brak połączenia z siecią. Odnotowano w protokole.';
-  for(const k of ['notes','internal'])if(['',offlineText,'brak uwag'].includes(val(k)))$(k).value=offline?offlineText:val('net')?'brak uwag':'';
+  for(const k of ['notes','internal'])if(['','brak uwag'].includes(val(k)))$(k).value=val('net')?'brak uwag':'';
  };
  if(demo){
   $('pick').disabled=true;$('pick').textContent='Lipowa 12 gm. Przykład.pdf';
@@ -87,9 +86,10 @@ function panelVarmero(demo){
   if(!demo&&hit&&!file)return say('Wybierz PDF przed przejściem do formularza.',true);
   const a=Object.fromEntries(keys.map(k=>[k,val(k)])),assigned=hit&&/^przypis/i.test(hit.status);
   if(hit&&!assigned){
+   if(!demo&&!audit.ready()){say('Sprawdź skan i wszystkie sekcje wzoru. Dołączanie PDF zablokowane.',true);$('audit').scrollIntoView({block:'start'});return}
    try{entry=registry.prepare(hit)}catch(e){return say(e.message,true)}
    if(!val('net')||!val('notes')||!val('internal')||!$('ok').checked)return say('Sprawdź podłączenie do sieci, obie notatki oraz kompletność dokumentu.',true);
-   if(val('net')==='no'&&(!$('offlineOk').checked||[val('notes'),val('internal')].some(s=>s.toLowerCase()==='brak uwag')))return say('Potwierdź wpis o braku sieci i uwzględnij go w obu notatkach.',true);
+   if(val('net')==='no'&&!$('offlineOk').checked)return say('Brak sieci musi być wpisany w dodatkowych uwagach na skanie protokołu.',true);
   }
   busy=true;
   const controls=[...form.elements,$('close')].filter(n=>!n.disabled);controls.forEach(n=>n.disabled=true);

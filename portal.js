@@ -133,13 +133,16 @@ async function varmeroAction(q){
   if(q.action==='completed'){
    const s=inspect();
    if(s.loading||!closed())return {refs:[]};
-   return {refs:q.pending.filter(p=>{
+   const states=[];const refs=q.pending.filter(p=>{
     const same=s.rows.filter(x=>x.systemNumber===p.ref);
     if(same.length!==1)return false;
     const row=same[0];
-    return matches(row,p)&&clean(row.titleKey)==='pierwsze uruchomienie'&&
-     ['zakończone','zakończono','zakończony','zamknięte','zamknięto','zamknięty'].includes(clean(row.taskStatusKey));
-   }).map(p=>p.ref)};
+    if(!matches(row,p)||clean(row.titleKey)!=='pierwsze uruchomienie')return false;
+    const value=clean(row.taskStatusKey);
+    const state=['zakończone','zakończony'].includes(value)?'done':value==='zakończono'?'verified':
+     ['zamknięte','zamknięto','zamknięty'].includes(value)?'closed':'other';
+    states.push({ref:p.ref,state,status:row.taskStatusKey});return state!=='other';
+   }).map(p=>p.ref);return {refs,states};
   }
   if(q.action==='preview'){
    const s=inspect();

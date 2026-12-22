@@ -1,4 +1,5 @@
-# Serwer aplikacji „Protokoły Varmero” – Cloudflare Workers + D1.
+# Aplikacja „Protokoły Varmero” – Cloudflare Workers + D1. Jeden Worker podaje stronę (folder public/)
+# i obsługuje API pod /api – jeden adres, jedno polecenie wdrożenia (npm run wdroz).
 # Sekrety (NIE w tym pliku, ustawiane poleceniem `wrangler secret put`):
 #   KLUCZ_GLOWNY – losowy klucz (min. 32 znaki): szyfrowanie haseł w bazie i podpis sesji,
 #   WLASCICIEL   – e-mail administratora głównego (zawsze ma dostęp).
@@ -7,6 +8,11 @@ main = "src/index.js"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = true
+
+# Strona aplikacji (pliki statyczne). Zapytania /api trafiają zawsze do kodu Workera.
+[assets]
+directory = "../public"
+run_worker_first = ["/api", "/api/*"]
 
 [[d1_databases]]
 binding = "DB"
@@ -19,7 +25,8 @@ crons = ["17 * * * *"]
 
 [vars]
 GOOGLE_CLIENT_ID = "460087887322-dcbpakdmkhor2ahf8tlap11ban8ic6gj.apps.googleusercontent.com"
-DOZWOLONE_ZRODLA = "https://mcyniak.github.io,http://localhost:5173,http://127.0.0.1:5173"
+# Dodatkowe dozwolone źródła zapytań (własny adres strony jest dozwolony zawsze).
+DOZWOLONE_ZRODLA = "http://localhost:5173,http://127.0.0.1:5173"
 # Limit zapytań do usług zewnętrznych na jedno wywołanie. Plan darmowy Workers: 50 → 45.
 # Po przejściu na Workers Paid ustaw "900" (szybsze uzupełnianie danych urządzeń).
 LIMIT_ZAPYTAN = "45"

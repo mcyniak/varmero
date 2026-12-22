@@ -4,7 +4,7 @@ Aplikacja internetowa do obsługi protokołów pierwszego uruchomienia pomp ciep
 odbiór i kontrola skanów, dodawanie do portalu serwis.varmero.pl, wpis w tabelach montażowych Google,
 rejestr uruchomień, monitorowanie statusów OEM i zestawienia do faktury dla OEM Energy.
 
-Pracownik dostaje jeden link: **https://mcyniak.github.io/varmero/** – loguje się firmowym kontem Google i pracuje.
+Pracownik dostaje jeden link: **https://varmero-protokoly.<konto>.workers.dev/** – loguje się firmowym kontem Google i pracuje.
 Nic nie instaluje, nie konfiguruje skryptów, zakładek ani folderów.
 
 > Ta wersja jest napisana od nowa (22.12.2026). Nie korzysta z poprzedniej wersji (skrót w Chrome, instalatory,
@@ -13,8 +13,8 @@ Nic nie instaluje, nie konfiguruje skryptów, zakładek ani folderów.
 ## Jak to działa
 
 ```
- Pracownik (przeglądarka)                     Serwer aplikacji – Cloudflare Worker (działa 24/7, nie na komputerze)
- mcyniak.github.io/varmero  ── HTTPS ──▶      varmero-protokoly.<konto>.workers.dev
+ Pracownik (przeglądarka)                     Cloudflare Worker – strona + serwer pod jednym adresem (24/7, nie na komputerze)
+ varmero-protokoly.<konto>.workers.dev ──▶    /api: logika aplikacji
    • logowanie Google (konto + Dysk)            • baza D1: rejestr, inwestycje, instalatorzy, użytkownicy, historia
    • podgląd PDF (pdf.js)                       • hasło Varmero i klucz Claude – zaszyfrowane w bazie
    • Excel (ExcelJS), szkic e-maila (.eml)      • co godzinę: statusy z Varmero (Cron Trigger)
@@ -23,7 +23,8 @@ Nic nie instaluje, nie konfiguruje skryptów, zakładek ani folderów.
                                     (API portalu)          (odczyt skanu)  (tokenem zalogowanego pracownika)
 ```
 
-* **Strona** (`public/`) – statyczna, na GitHub Pages. Nie zawiera sekretów ani danych klientów.
+* **Strona** (`public/`) – pliki statyczne podawane przez ten sam Worker (`[assets]` w `wrangler.toml`).
+  Nie zawiera sekretów ani danych klientów. GitHub nie jest potrzebny.
 * **Serwer** (`serwer/`) – Cloudflare Worker z bazą D1. Woła portal Varmero (przeglądarka nie może – CORS),
   Claude API i Google. Sekrety: `KLUCZ_GLOWNY` (szyfrowanie haseł w bazie, podpis sesji) i `WLASCICIEL`
   (administrator główny) – ustawiane poleceniem `wrangler secret put`, nigdy w repozytorium.
@@ -88,7 +89,7 @@ uwagi OEM do wyjaśnienia → zweryfikowany → zestawienie przekazane do OEM �
 
 ## Koszty utrzymania
 
-* GitHub Pages – 0 zł. Google (Arkusze, Dysk) – w ramach Google Workspace firmy.
+* Google (Arkusze, Dysk) – w ramach Google Workspace firmy. Strona (pliki statyczne Workera) – 0 zł.
 * Cloudflare Workers + D1: plan darmowy wystarcza na start (limit 10 ms procesora i 50 zapytań zewnętrznych na
   wywołanie – dane urządzeń uzupełniane po kilka na godzinę). **Zalecany Workers Paid – 5 USD / mies.**: brak ryzyka
   przekroczenia limitu procesora przy dużych skanach i rejestrze, dane urządzeń uzupełniane od razu
@@ -99,10 +100,10 @@ uwagi OEM do wyjaśnienia → zweryfikowany → zestawienie przekazane do OEM �
 
 * Hasło Varmero i klucz Claude są w bazie serwera, zaszyfrowane (AES-GCM, klucz z sekretu `KLUCZ_GLOWNY`).
   Strona może je ustawić, ale nigdy nie odczyta.
-* Repozytorium jest publiczne – nie ma w nim haseł, kluczy, danych klientów, protokołów ani kopii tabel
-  (dane lokalne w `dev/dane/` są poza gitem; dane w testach są fikcyjne).
+* W kodzie nie ma haseł, kluczy, danych klientów, protokołów ani kopii tabel (dane lokalne w `dev/dane/`
+  są poza gitem; dane w testach są fikcyjne) – kod można bezpiecznie trzymać także w publicznym repozytorium.
 * Dostęp: tylko adresy z listy użytkowników (administrator dodaje/wyłącza – działa od razu) i administrator główny.
-  Role: pracownik / administrator. Serwer przyjmuje zapytania tylko ze strony aplikacji (CORS + sprawdzenie źródła).
+  Role: pracownik / administrator. Serwer przyjmuje zapytania tylko ze strony aplikacji (sprawdzenie źródła zapytania).
 * Arkusze i Dysk – uprawnieniami pracownika, który wykonuje czynność; token Google nie jest zapisywany.
 * Hasła serwisowe urządzeń zwracane przez portal są odrzucane przy odczycie i nigdzie nie trafiają.
 * Ochrona przed błędami: ten sam plik nie zostanie zarejestrowany drugi raz (skrót SHA-256); zlecenie „Zakończone”/„Zamknięte”
@@ -118,16 +119,15 @@ uwagi OEM do wyjaśnienia → zweryfikowany → zestawienie przekazane do OEM �
 3. Sekrety serwera (z folderu `serwer/`):
    `npx wrangler secret put KLUCZ_GLOWNY` (losowy ciąg, min. 32 znaki – np. `openssl rand -base64 32`),
    `npx wrangler secret put WLASCICIEL` (e-mail administratora głównego).
-4. `npm run serwer:wdroz` – adres `https://varmero-protokoly.<konto>.workers.dev/` wpisz w `public/config.js` (`API`).
-5. Push do `main` → GitHub Pages publikuje stronę.
-6. W Google Cloud (projekt klienta OAuth) adres `https://mcyniak.github.io` musi być w „Authorized JavaScript origins”
-   (jest – ten sam klient co aplikacja audytowa).
-7. Otwórz stronę, zaloguj się. Ustawienia administratora: login i hasło Varmero („Zapisz i sprawdź połączenie”),
+4. `npm run wdroz` – wysyła stronę i serwer; adres aplikacji: `https://varmero-protokoly.<konto>.workers.dev/`.
+5. W Google Cloud (projekt klienta OAuth, ten sam co aplikacja audytowa) dodaj ten adres do
+   „Authorized JavaScript origins” – inaczej przycisk „Zaloguj przez Google” nie zadziała.
+6. Otwórz stronę, zaloguj się. Ustawienia administratora: login i hasło Varmero („Zapisz i sprawdź połączenie”),
    klucz Claude API, folder na protokoły (link do folderu na Dysku), e-mail OEM, użytkownicy.
-8. Inwestycje (link do tabeli montażowej → kolumny rozpoznawane po nagłówkach) i instalatorzy. Gdzie w nagłówku kolumny
+7. Inwestycje (link do tabeli montażowej → kolumny rozpoznawane po nagłówkach) i instalatorzy. Gdzie w nagłówku kolumny
    protokołu jest formuła poprzedniej wersji – „Przygotuj kolumnę protokołu” (za potwierdzeniem).
 
-Zmiana kodu serwera: `npm run serwer:wdroz`. Zmiana strony: push do `main`.
+Każda zmiana (strona albo serwer): `npm run wdroz`. Sprawdzenie paczki bez wysyłania: `npm run sprawdz`.
 
 ## Praca lokalna i testy
 

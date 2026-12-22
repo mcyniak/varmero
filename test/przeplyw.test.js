@@ -56,8 +56,10 @@ test('logowanie bez zgody na Dysk jest odrzucane; obce źródło zapytania też'
   assert.match(r.blad, /dostępu do Dysku/);
   const obce = await s.wywolaj({ akcja: 'stan' }, { Origin: 'https://obca-strona.example' });
   assert.equal(obce.kod, 'brak_dostepu');
-  const nasze = await s.wywolaj({ akcja: 'stan' }, { Origin: 'https://mcyniak.github.io' });
+  const nasze = await s.wywolaj({ akcja: 'stan' }, { Origin: 'http://test.local' });
   assert.equal(nasze.ok, true);
+  const stara = await s.wywolaj({ akcja: 'stan' }, { Origin: 'https://mcyniak.github.io' });
+  assert.equal(stara.kod, 'brak_dostepu');
 });
 
 test('synchronizacja tworzy wpisy, rozpoznaje inwestycję i protokoły dodane poza aplikacją', async () => {

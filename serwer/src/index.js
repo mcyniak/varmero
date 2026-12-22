@@ -1,6 +1,7 @@
 /**
  * Punkt wejścia Cloudflare Workera.
- *  - fetch:     API aplikacji (POST z JSON-em), odpowiedzi z nagłówkami CORS dla strony aplikacji,
+ *  - strona:    pliki z public/ podaje Cloudflare (wrangler.toml [assets]) – tu trafia tylko /api,
+ *  - fetch:     API aplikacji (POST z JSON-em) pod /api; własny adres strony dozwolony zawsze,
  *  - scheduled: synchronizacja statusów z Varmero (Cron Trigger, co godzinę).
  */
 import { KONFIG } from './konfig.js';
@@ -8,11 +9,12 @@ import { nowyKontekst, wKontekscie } from './kontekst.js';
 import { obsluzZapytanie } from './api.js';
 import { synchronizacjaCzasowa } from './synchronizacja.js';
 
-const DOMYSLNE_ZRODLA = 'https://mcyniak.github.io,http://localhost:5173,http://127.0.0.1:5173';
+const DOMYSLNE_ZRODLA = 'http://localhost:5173,http://127.0.0.1:5173';
 const MAKS_ZAPYTANIE = 40 * 1024 * 1024;   // PDF do 20 MB jako base64 + dane
 
-function naglowkiCors(zrodlo, env) {
+function naglowkiCors(zrodlo, env, wlasne) {
   const dozwolone = String(env.DOZWOLONE_ZRODLA || DOMYSLNE_ZRODLA).split(',').map((s) => s.trim()).filter(Boolean);
+  dozwolone.push(wlasne);
   const h = { Vary: 'Origin' };
   if (zrodlo && dozwolone.includes(zrodlo)) {
     h['Access-Control-Allow-Origin'] = zrodlo;
@@ -32,8 +34,10 @@ function json(obiekt, naglowki, status = 200) {
 
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname !== '/api' && !url.pathname.startsWith('/api/')) return json({ ok: false, blad: 'Nie ma takiej strony.', kod: 'zle_dane' }, {}, 404);
     const zrodlo = request.headers.get('Origin') || '';
-    const cors = naglowkiCors(zrodlo, env);
+    const cors = naglowkiCors(zrodlo, env, url.origin);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors.h });
     if (!cors.dozwolone) return json({ ok: false, blad: 'Niedozwolone źródło zapytania.', kod: 'brak_dostepu' }, cors.h, 403);
     if (request.method === 'GET') return json({ ok: true, aplikacja: 'Protokoły Varmero', wersja: KONFIG.WERSJA }, cors.h);

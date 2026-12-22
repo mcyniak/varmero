@@ -7,8 +7,8 @@
   "scripts": {
     "start": "node dev/serwer.js",
     "test": "node --test test/*.test.js",
-    "serwer:sprawdz": "npx wrangler@latest deploy --dry-run --outdir .wrangler/paczka --config serwer/wrangler.toml",
-    "serwer:wdroz": "npx wrangler@latest deploy --config serwer/wrangler.toml"
+    "sprawdz": "npx wrangler@latest deploy --dry-run --outdir .wrangler/paczka --config serwer/wrangler.toml",
+    "wdroz": "npx wrangler@latest deploy --config serwer/wrangler.toml"
   },
   "engines": { "node": ">=24" }
 }

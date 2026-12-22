@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-22T16:39:50.315Z",
+        "reason": "Project convention: same typeface as the other FlexiPower office tools (listy-materialowe, audyt-tablet), for a consistent house style"
+      }
+    ]
+  }
+}

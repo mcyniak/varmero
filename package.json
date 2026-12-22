@@ -1,0 +1,14 @@
+{
+  "name": "protokoly-varmero",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Protokoły pierwszego uruchomienia pomp ciepła Varmero – odbiór, kontrola, portal Varmero, tabele Google, zestawienia do OEM.",
+  "type": "module",
+  "scripts": {
+    "start": "node dev/serwer.js",
+    "test": "node --test test/*.test.js",
+    "serwer:sprawdz": "npx wrangler@latest deploy --dry-run --outdir .wrangler/paczka --config serwer/wrangler.toml",
+    "serwer:wdroz": "npx wrangler@latest deploy --config serwer/wrangler.toml"
+  },
+  "engines": { "node": ">=24" }
+}

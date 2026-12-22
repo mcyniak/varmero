@@ -1,0 +1,11 @@
+node_modules/
+# Prywatne dane lokalne: sekrety, skany, kopie tabel - NIGDY do repo (repo jest publiczne)
+lokalne/
+dev/dane/
+*.local.json
+.playwright-mcp/
+.wrangler/
+serwer/.wrangler/
+.dev.vars
+serwer/.dev.vars
+.impeccable/hook.cache.json

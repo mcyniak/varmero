@@ -144,7 +144,8 @@ export async function przygotuj(opcje = {}) {
   };
   const dodajOdczyt = (bufor, odczyt) => fs.writeFileSync(path.join(odczyty, crypto.createHash('sha256').update(bufor).digest('hex') + '.json'), JSON.stringify(odczyt));
   const arkusz = () => JSON.parse(fs.readFileSync(path.join(katalogArkuszy, ARKUSZ + '.json'), 'utf8'));
-  const s = { katalog, env, worker, wywolaj, zapisyVarmero, wywolaniaClaude, zewnetrzne, dodajOdczyt, arkusz, google };
+  const zmienArkusz = (fn) => { const a = arkusz(); fn(a); fs.writeFileSync(path.join(katalogArkuszy, ARKUSZ + '.json'), JSON.stringify(a)); };
+  const s = { katalog, env, worker, wywolaj, zapisyVarmero, wywolaniaClaude, zewnetrzne, dodajOdczyt, arkusz, zmienArkusz, google };
   if (opcje.bezUstawien) return s;
   // ustawienia startowe – przez API, jak administrator
   const admin = await zaloguj(s, 'admin@firma.test');

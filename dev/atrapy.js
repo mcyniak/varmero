@@ -257,6 +257,8 @@ export function atrapaGoogle({ katalogArkuszy, katalogDysku, autoFoldery = false
         const karta = z && ark.karty.find((k) => k.nazwa === z.karta);
         if (!karta || z.r2 !== z.r1 || z.c2 !== z.c1) return odpowiedz(400, { error: { message: 'Atrapa: zapis tylko do jednej komórki' } });
         if (u.searchParams.get('valueInputOption') !== 'RAW') return odpowiedz(400, { error: { message: 'Atrapa: oczekiwano RAW' } });
+        // chronione wiersze (karta.chronioneWiersze) – jak w Google dla konta spoza edytujących zakres
+        if ((karta.chronioneWiersze || []).includes(z.r1)) return odpowiedz(400, { error: { message: 'Próbujesz edytować chronioną komórkę lub obiekt. Jeśli musisz dokonać edycji, skontaktuj się z właścicielem arkusza kalkulacyjnego, aby usunąć ochronę.' } });
         const b = JSON.parse(await tekstCiala(init));
         while (karta.komorki.length < z.r1) karta.komorki.push([]);
         const w = karta.komorki[z.r1 - 1];

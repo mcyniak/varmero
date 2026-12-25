@@ -30,6 +30,7 @@ async function zapytanie(url, init = {}, bledy = {}) {
     }
     if ((odp.status === 403 || odp.status === 404) && bledy.dostep) throw new BladAplikacji(bledy.dostep, bledy.kod || 'arkusz_dostep');
     if (odp.status === 400 && bledy.zakres && /range|parse/i.test(opis)) throw new BladAplikacji(bledy.zakres, 'arkusz');
+    if ((odp.status === 400 || odp.status === 403) && bledy.chroniona && /chronion|protected/i.test(opis)) throw new BladAplikacji(bledy.chroniona, 'arkusz_chroniony');
     if (odp.status === 429) throw new BladAplikacji('Google chwilowo ogranicza liczbę zapytań. Spróbuj ponownie za minutę.', 'google');
     throw new BladAplikacji('Google odrzucił zapytanie (kod ' + odp.status + (opis ? ': ' + opis.slice(0, 200) : '') + ').', 'google');
   }
@@ -68,7 +69,12 @@ export async function zapiszKomorke(id, zakres, tekst) {
   await zapytanie(SHEETS + encodeURIComponent(id) + '/values/' + encodeURIComponent(zakres) + '?valueInputOption=RAW', {
     method: 'PUT', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ range: zakres, majorDimension: 'ROWS', values: [[tekst]] })
-  }, { dostep: BRAK_ARKUSZA });
+  }, {
+    dostep: BRAK_ARKUSZA,
+    chroniona: 'Komórka ' + zakres + ' jest w tabeli chroniona – Twoje konto Google nie może jej zmienić, w tabeli nic nie zmieniono. ' +
+      'Poproś osobę, która zarządza tabelą, o dopisanie Cię do chronionego zakresu (w arkuszu: Dane → Chroń arkusze i zakresy) ' +
+      'albo o zdjęcie ochrony z tej kolumny, a potem spróbuj ponownie.'
+  });
 }
 
 /* ---------- Dysk ---------- */

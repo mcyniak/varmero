@@ -177,7 +177,7 @@ test('zamknięte / zakończone zlecenie nie jest obsługiwane jako nowe', async 
 
 test('odbiór: PDF na Dysk, rejestr i zapis w tabeli inwestycji (tylko jedna komórka)', async () => {
   const s = await przygotuj();
-  const { admin, dodajOdczyt, arkusz, google } = s;
+  const { admin, dodajOdczyt, arkusz, zmienArkusz, google } = s;
   const { inst, inw } = await konfiguracjaPodstawowa(admin);
   ok(await admin('varmero.odswiez'));
   const plik = pdf('t1');
@@ -195,6 +195,15 @@ test('odbiór: PDF na Dysk, rejestr i zapis w tabeli inwestycji (tylko jedna kom
   assert.match(r0.arkusz.powod, /formułą poprzedniej wersji/);
   assert.equal(JSON.stringify(arkusz()), przed, 'tabela nietknięta');
   assert.equal((await admin('inwestycje.przygotujKolumne', { id: inw.id })).ok, false, 'bez potwierdzenia nie zmieniamy tabeli');
+  // chroniony wiersz nagłówków (konto spoza edytujących zakres): czytelny komunikat, tabela nietknięta
+  zmienArkusz((a) => { a.karty.find((k) => k.komorki.length > 3).chronioneWiersze = [1]; });
+  const przedOchrona = JSON.stringify(arkusz());
+  const ch = await admin('inwestycje.przygotujKolumne', { id: inw.id, potwierdzam: true });
+  assert.equal(ch.ok, false);
+  assert.equal(ch.kod, 'arkusz_chroniony');
+  assert.match(ch.blad, /jest w tabeli chroniona.*Dane → Chroń arkusze i zakresy/);
+  assert.equal(JSON.stringify(arkusz()), przedOchrona);
+  zmienArkusz((a) => { a.karty.forEach((k) => { delete k.chronioneWiersze; }); });
   const pk = ok(await admin('inwestycje.przygotujKolumne', { id: inw.id, potwierdzam: true }));
   assert.equal(pk.zmieniono, true);
   assert.equal(pk.naglowek, 'Varmero · instalator i odbiór');

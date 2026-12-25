@@ -142,6 +142,27 @@ export function gminaPasuje(gminaVarmero, listaGmin) {
   });
 }
 
+/**
+ * Czy nazwa folderu i adres to ten sam adres: ten sam numer domu i te same słowa (z tolerancją literówki),
+ * bez słów z `pomijane` (np. nazwa gminy inwestycji). „Polna, 5” = „Polna 5”,
+ * „Testowo, Lipowa 5” = „Lipowa 5” (gdy pomijane = ['Testowo']), ale „Górna Wieś 17” ≠ „Górna Wieś Kolonia 17”.
+ */
+export function tenSamAdres(a, b, pomijane = []) {
+  const A = rozbijAdres(a), B = rozbijAdres(b);
+  if (!A.numer || A.numer !== B.numer) return false;
+  const pom = pomijane.flatMap((x) => tokeny(x));
+  const bez = (slowa) => slowa.filter((w) => !pom.some((p) => podobneSlowo(p, w)));
+  const x = bez(A.slowa), y = bez(B.slowa);
+  if (x.length !== y.length) return false;
+  const uzyte = new Set();
+  return x.every((w) => {
+    const i = y.findIndex((v, j) => !uzyte.has(j) && podobneSlowo(w, v));
+    if (i < 0) return false;
+    uzyte.add(i);
+    return true;
+  });
+}
+
 export function listaZTekstu(s) {
   return String(s || '').split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean);
 }

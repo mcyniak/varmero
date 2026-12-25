@@ -9,7 +9,7 @@ import { KONFIG, KOLUMNY_URUCHOMIEN, STATUSY_DO_OBSLUGI, STATUSY_VARMERO } from 
 import { pozostaloZapytan } from './kontekst.js';
 import {
   BladAplikacji, analizujNazwePliku, bezpiecznyJSON, dataPL, dzisISO, gminaPasuje, listaZTekstu,
-  literaKolumny, numerKolumny, sha256Hex, terazISO
+  literaKolumny, numerKolumny, sha256Hex, terazISO, tenSamAdres
 } from './narzedzia.js';
 import {
   wczytajTabele, znajdzRekord, zapiszRekord, zapiszRekordyHurtem, zBlokada, zapiszHistorie, ustawienie,
@@ -25,7 +25,7 @@ import {
   zaproponujInstalatora, etapWpisu, normalizujModel
 } from './protokol.js';
 import { wierszeInwestycji, dopasujWiersz, tekstOdbioru, zapiszOdbiorWArkuszu } from './arkusze.js';
-import { podfolder, plikIstnieje, utworzPlik, pobierzPlik } from './google.js';
+import { podfolder, podfoldery, plikIstnieje, utworzPlik, pobierzPlik } from './google.js';
 import { inwestycjaDlaGminy, polaZeZlecenia } from './synchronizacja.js';
 
 const MAKS_PDF = 20 * 1024 * 1024;
@@ -152,7 +152,11 @@ async function zapiszPdfNaDysku(inw, adresFolderu, bajty) {
     throw new BladAplikacji('Nie ustawiono folderu na protokoły PDF. Administrator musi wskazać folder na Dysku (Ustawienia administratora albo inwestycja).', 'brak_konfiguracji');
   }
   if (inw && !inw.folderId) baza = await podfolder(baza, nazwaBezpieczna(inw.nazwa));
-  const folder = await podfolder(baza, nazwaBezpieczna(adresFolderu));
+  // istniejący folder adresu, nawet zapisany trochę inaczej („Polna, 5” / „Polna 5”) – bez dublowania folderów
+  const pomijane = inw ? [inw.nazwa].concat(Array.isArray(inw.gminy) ? inw.gminy : listaZTekstu(inw.gminy)) : [];
+  const pasujace = (await podfoldery(baza)).filter((f) => tenSamAdres(f.name, adresFolderu, pomijane));
+  const dokladny = pasujace.find((f) => f.name === nazwaBezpieczna(adresFolderu));
+  const folder = (dokladny || pasujace[0] || {}).id || await podfolder(baza, nazwaBezpieczna(adresFolderu));
   const rdzen = nazwaBezpieczna(adresFolderu) + ' – protokół uruchomienia Varmero';
   let nazwa = rdzen + '.pdf', n = 2;
   while (await plikIstnieje(folder, nazwa)) nazwa = rdzen + ' (' + (n++) + ').pdf';

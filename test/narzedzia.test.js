@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   normalizuj, rozbijAdres, zgodnoscAdresow, zgodnoscOsob, gminaPasuje, dataZTekstu, dataPL,
-  analizujNazwePliku, literaKolumny, numerKolumny, idZLinkuGoogle
+  analizujNazwePliku, literaKolumny, numerKolumny, idZLinkuGoogle, tenSamAdres
 } from '../serwer/src/narzedzia.js';
 import { dopasujWiersz, idArkuszaZLinku } from '../serwer/src/arkusze.js';
 import { zaproponujInstalatora } from '../serwer/src/protokol.js';
@@ -28,6 +28,16 @@ test('zgodność adresów: numer musi się zgadzać, słowa z tolerancją liter�
   assert.equal(zgodnoscAdresow('Łąkowo 362', 'Łąkowo 362 (1062)'), 1);
   assert.equal(zgodnoscAdresow('Leśna 56', 'Leśna 56 ( Zalesie 194)'), 1);
   assert.equal(zgodnoscAdresow('Łąkowo 63', 'Łąkowo 63A'), 0, '63 to nie 63A');
+});
+
+test('ten sam adres folderu (bez dublowania folderów na Dysku)', () => {
+  assert.equal(tenSamAdres('Polna, 5', 'Polna 5'), true);
+  assert.equal(tenSamAdres('Testowo, Lipowa 5', 'Lipowa 5', ['Testowo']), true);
+  assert.equal(tenSamAdres('Dolna Wieś 21 A', 'Dolna Wieś, 21A'), true);
+  assert.equal(tenSamAdres('Górna Wieś 17', 'Górna Wieś Kolonia 17'), false, 'inna miejscowość');
+  assert.equal(tenSamAdres('Polna 5', 'Polna 6'), false);
+  assert.equal(tenSamAdres('Polna 5', 'Lipowa 5'), false);
+  assert.equal(tenSamAdres('Testowo 12', 'Nowa Wieś 12', ['Testowo']), false);
 });
 
 test('zgodność osób i gmin', () => {

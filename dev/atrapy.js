@@ -299,10 +299,11 @@ export function atrapaGoogle({ katalogArkuszy, katalogDysku, autoFoldery = false
       const rodzic = (/'((?:\\'|[^'])+)' in parents/.exec(q) || [])[1];
       const nazwa = ((/name = '((?:\\.|[^'\\])*)'/.exec(q) || [])[1] || '').replace(/\\(.)/g, '$1');
       const foldery = /mimeType = 'application\/vnd\.google-apps\.folder'/.test(q);
+      const pasuje = (f) => f.rodzic === rodzic && (!/name = '/.test(q) || f.nazwa === nazwa);
       if (rodzic && !folderIstnieje(rodzic)) return BRAK('folder');
       const lista = foldery
-        ? Object.entries(ind.foldery).filter(([, f]) => f.rodzic === rodzic && f.nazwa === nazwa).map(([id, f]) => ({ id, name: f.nazwa }))
-        : Object.entries(ind.pliki).filter(([, f]) => f.rodzic === rodzic && f.nazwa === nazwa).map(([id, f]) => ({ id, name: f.nazwa }));
+        ? Object.entries(ind.foldery).filter(([, f]) => pasuje(f)).map(([id, f]) => ({ id, name: f.nazwa }))
+        : Object.entries(ind.pliki).filter(([, f]) => pasuje(f)).map(([id, f]) => ({ id, name: f.nazwa }));
       return odpowiedz(200, { files: lista });
     }
     if (u.pathname === '/drive/v3/files' && metoda === 'POST') {
@@ -324,7 +325,7 @@ export function atrapaGoogle({ katalogArkuszy, katalogDysku, autoFoldery = false
     }
     return odpowiedz(400, { error: { message: 'Atrapa: nieobsługiwane zapytanie Drive ' + metoda + ' ' + u.pathname } });
   };
-  funkcja.dodajFolder = (id, nazwa) => nowyFolder(nazwa, null, id);
+  funkcja.dodajFolder = (id, nazwa, rodzic) => nowyFolder(nazwa, rodzic || null, id);
   funkcja.plikNaDysku = (id) => { const p = ind.pliki[id]; return p ? path.join(sciezka(p.rodzic), p.nazwa) : null; };
   funkcja.plikiWFolderze = () => Object.values(ind.pliki).map((p) => path.relative(katalogDysku, path.join(sciezka(p.rodzic), p.nazwa)).replace(/\\/g, '/'));
   return funkcja;

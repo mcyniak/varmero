@@ -180,6 +180,10 @@ test('odbiór: PDF na Dysk, rejestr i zapis w tabeli inwestycji (tylko jedna kom
   const { admin, dodajOdczyt, arkusz, zmienArkusz, google } = s;
   const { inst, inw } = await konfiguracjaPodstawowa(admin);
   ok(await admin('varmero.odswiez'));
+  // na Dysku jest już folder adresu zapisany inaczej niż w tabeli – aplikacja ma go użyć, a nie zakładać drugi
+  google.dodajFolder('FOLDERTESTOWO000000000001', 'Testowo', FOLDER);
+  google.dodajFolder('FOLDERADRESU0000000000001', 'Dolna Wieś 21a', 'FOLDERTESTOWO000000000001');
+  google.dodajFolder('FOLDERINNY000000000000001', 'Dolna Wieś Kolonia 21a', 'FOLDERTESTOWO000000000001');
   const plik = pdf('t1');
   dodajOdczyt(plik, odczytPoprawny());
   const a = ok(await admin('protokol.analizuj', { nazwaPliku: 'Dolna Wieś 21a gm.Testowo.pdf', pdfBase64: plik.toString('base64') }));
@@ -229,8 +233,8 @@ test('odbiór: PDF na Dysk, rejestr i zapis w tabeli inwestycji (tylko jedna kom
   assert.equal(r0.pdf.nazwa, 'Dolna Wieś, 21A – protokół uruchomienia Varmero.pdf', 'folder i nazwa wg adresu z tabeli');
   assert.equal(r1.pdf.nazwa, 'Dolna Wieś, 21A – protokół uruchomienia Varmero (2).pdf', 'poprzedni plik nie jest nadpisywany');
   assert.deepEqual(google.plikiWFolderze().sort(), [
-    'Protokoły testowe/Testowo/Dolna Wieś, 21A/Dolna Wieś, 21A – protokół uruchomienia Varmero (2).pdf',
-    'Protokoły testowe/Testowo/Dolna Wieś, 21A/Dolna Wieś, 21A – protokół uruchomienia Varmero.pdf'
+    'Protokoły testowe/Testowo/Dolna Wieś 21a/Dolna Wieś, 21A – protokół uruchomienia Varmero (2).pdf',
+    'Protokoły testowe/Testowo/Dolna Wieś 21a/Dolna Wieś, 21A – protokół uruchomienia Varmero.pdf'
   ]);
   // ten sam plik drugi raz -> odrzucony; poprawiona wersja tylko z „zastąp poprzedni”
   const dup = await admin('protokol.zarejestruj', { ...dane, zastapPoprzedni: true, taskId: 't2', nrZlecenia: 'U/2026/11/01/2' });

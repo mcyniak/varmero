@@ -103,6 +103,21 @@ async function szukajWFolderze(rodzic, nazwa, folder) {
   return j.files || [];
 }
 
+/** Wszystkie podfoldery folderu: [{ id, name }]. */
+export async function podfoldery(rodzic) {
+  const q = `'${cudzyslow(rodzic)}' in parents and trashed = false and mimeType = '${MIME_FOLDER}'`;
+  const wynik = [];
+  let strona = '';
+  do {
+    const p = new URLSearchParams({ q, fields: 'nextPageToken,files(id,name)', pageSize: '1000', supportsAllDrives: 'true', includeItemsFromAllDrives: 'true', corpora: 'allDrives' });
+    if (strona) p.set('pageToken', strona);
+    const j = await (await zapytanie(DRIVE + '?' + p, {}, { dostep: BRAK_FOLDERU, kod: 'brak_konfiguracji' })).json();
+    wynik.push(...(j.files || []));
+    strona = j.nextPageToken || '';
+  } while (strona && wynik.length < 5000);
+  return wynik;
+}
+
 /** Podfolder o tej nazwie (istniejący albo nowy). */
 export async function podfolder(rodzic, nazwa) {
   const jest = await szukajWFolderze(rodzic, nazwa, true);

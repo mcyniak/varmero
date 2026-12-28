@@ -1,7 +1,7 @@
 // Dodaj protokół: pliki PDF -> odczyt i kontrola -> zlecenie Varmero -> odbiór -> (osobno) wysyłka do Varmero.
 import { api } from './api.js';
 import { h, wyczysc, ikona, komunikat, blad, znaczek, dataPL, dzisISO, base64ZBufora, sha256, potwierdz, odmiana, zl, KOLORY_STATUSOW } from './ui.js';
-import { S, nazwaStatusu, zaktualizujWpis, instalator } from './stan.js';
+import { S, nazwaStatusu, wczytajRejestr, zaktualizujWpis, instalator } from './stan.js';
 import { otworzPdf, pokazStrone } from './pdf.js';
 
 const kolejka = [];          // zachowana między wejściami w sekcję (do odświeżenia strony)
@@ -337,6 +337,7 @@ export async function widok(el) {
       try {
         const w = await api('protokol.wyslij', { id: rek.id, potwierdzam: true, wysylamMimoBrakow: st.mimo, notatka: st.notatka, notatkaWewn: st.notatkaWewn, zgodaMonitorowanie: st.monitorowanie, zgodaZdalnyDostep: st.zdalny });
         p.wyslano = w;
+        await wczytajRejestr(true).catch(() => {}); // nowy status od razu w rejestrze i na pulpicie
         wyczysc(wynik, h('div', { class: 'wynik ' + (w.ok ? 'ok' : 'uwaga'), style: { marginTop: '12px' } }, w.komunikat, w.zgody && w.zgody.blad ? ' Zgody urządzenia nie zostały ustawione: ' + w.zgody.blad : ''));
         komunikat(w.komunikat, w.ok ? 'ok' : '');
         rysujListe();

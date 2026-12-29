@@ -75,7 +75,7 @@ uwagi OEM do wyjaśnienia → zweryfikowany → zestawienie przekazane do OEM �
 
 | Funkcja | Zaimplementowane | Przetestowane lokalnie | Na rzeczywistym systemie | Wymaga konfiguracji |
 |---|---|---|---|---|
-| Logowanie Google (konto + Dysk), lista uprawnionych, sesja 12 h | ✔ | ✔ (logowanie testowe) | ✘ | adres strony w „Authorized JavaScript origins” klienta OAuth |
+| Logowanie Google (konto + Dysk), dostęp dla domeny firmowej, sesja 12 h | ✔ | ✔ (logowanie testowe) | ✘ | adres strony w „Authorized JavaScript origins” klienta OAuth |
 | Baza D1, wersje wpisów, blokady, historia, szyfrowanie sekretów | ✔ | ✔ (D1 na node:sqlite) | ✘ | `wrangler d1 create` + sekrety |
 | Odczyt API Varmero (lista, filtry, urządzenie, rejestracja, pobranie pliku) | ✔ | ✔ (atrapa + migawka zleceń) | ✔ zapytania sprawdzone na żywo (tylko odczyt), kod aplikacji – ✘ | login i hasło Varmero w ustawieniach |
 | Zapis do Varmero (plik, notatki, „Uruchomiono poprawnie”, zgody) | ✔ (wg kodu strony portalu) | ✔ (atrapa) | ✘ – **pierwszy prawdziwy zapis tylko za zgodą właściciela** | j.w. |
@@ -103,7 +103,8 @@ uwagi OEM do wyjaśnienia → zweryfikowany → zestawienie przekazane do OEM �
   Strona może je ustawić, ale nigdy nie odczyta.
 * W kodzie nie ma haseł, kluczy, danych klientów, protokołów ani kopii tabel (dane lokalne w `dev/dane/`
   są poza gitem; dane w testach są fikcyjne) – kod można bezpiecznie trzymać także w publicznym repozytorium.
-* Dostęp: tylko adresy z listy użytkowników (administrator dodaje/wyłącza – działa od razu) i administrator główny.
+* Dostęp: każde konto Google z domeny firmowej (`DOMENY_FIRMOWE` w `serwer/wrangler.toml`) – bez dodawania, jako pracownik –
+  i administrator główny. Na liście użytkowników administrator zmienia rolę albo wyłącza konto (działa od razu).
   Role: pracownik / administrator. Serwer przyjmuje zapytania tylko ze strony aplikacji (CORS + sprawdzenie źródła).
 * Arkusze i Dysk – uprawnieniami pracownika, który wykonuje czynność; token Google nie jest zapisywany.
 * Hasła serwisowe urządzeń zwracane przez portal są odrzucane przy odczycie i nigdzie nie trafiają.

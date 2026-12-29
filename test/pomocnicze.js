@@ -125,6 +125,7 @@ export async function przygotuj(opcje = {}) {
     DB: utworzD1(),
     KLUCZ_GLOWNY: crypto.randomBytes(32).toString('base64'),
     WLASCICIEL: 'admin@firma.test',
+    DOMENY_FIRMOWE: 'firma.test',
     GOOGLE_CLIENT_ID: CLIENT_ID,
     LIMIT_ZAPYTAN: opcje.limitZapytan || '900',
     ATRAPA_FETCH: async (url, init) => {

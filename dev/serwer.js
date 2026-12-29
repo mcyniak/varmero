@@ -33,6 +33,7 @@ const env = {
   DB: utworzD1(path.join(DANE, 'baza.sqlite')),
   KLUCZ_GLOWNY: fs.readFileSync(plikKlucza, 'utf8').trim(),
   WLASCICIEL: EMAIL,
+  DOMENY_FIRMOWE: 'firma.test',
   GOOGLE_CLIENT_ID: CLIENT_ID,
   LIMIT_ZAPYTAN: process.env.LIMIT_ZAPYTAN || '900',
   ATRAPA_FETCH: polacz([

@@ -2,14 +2,15 @@
  * Kontrola dostępu.
  * 1. Przeglądarka loguje pracownika w Google (token dostępu: e-mail + Dysk/arkusze).
  * 2. Serwer sprawdza token u Google (tokeninfo): wydany dla naszego klienta OAuth, e-mail potwierdzony.
- * 3. E-mail musi być na liście użytkowników (aktywny) albo być właścicielem (sekret WLASCICIEL).
+ * 3. Konto z domeny firmowej (DOMENY_FIRMOWE) wchodzi od razu: przy pierwszym logowaniu trafia na listę
+ *    użytkowników jako pracownik. Inne konta – tylko gdy już są na liście. Właściciel (sekret WLASCICIEL) – zawsze.
  * 4. Serwer wydaje własną sesję podpisaną HMAC (12 h) – kolejne zapytania niosą tylko ją.
- * Rola sprawdzana jest przy KAŻDYM zapytaniu, więc usunięcie z listy działa od razu.
+ * Rola sprawdzana jest przy KAŻDYM zapytaniu, więc wyłączenie konta na liście działa od razu.
  */
 import { KONFIG } from './konfig.js';
 import { kontekst, pobierz } from './kontekst.js';
-import { BladAplikacji } from './narzedzia.js';
-import { wczytajTabele, zapiszHistorie, kluczSesji } from './baza.js';
+import { BladAplikacji, terazISO } from './narzedzia.js';
+import { wczytajTabele, wyczyscPamiecTabel, zapiszRekord, zapiszHistorie, kluczSesji } from './baza.js';
 
 const ZAKRES_DYSKU = 'https://www.googleapis.com/auth/drive';
 
@@ -21,6 +22,15 @@ export function clientIdGoogle() {
   return String(kontekst().env.GOOGLE_CLIENT_ID || KONFIG.GOOGLE_CLIENT_ID);
 }
 
+/** Czy adres jest z domeny firmowej (dokładna zgodność domeny; bez ustawionej domeny – nigdy). */
+export function kontoFirmowe(email) {
+  const domeny = String(kontekst().env.DOMENY_FIRMOWE || '').toLowerCase().split(',').map((d) => d.trim()).filter(Boolean);
+  const czesci = String(email || '').toLowerCase().split('@');
+  return czesci.length === 2 && !!czesci[0] && domeny.includes(czesci[1]);
+}
+
+const znajdzUzytkownika = async (email) => (await wczytajTabele('uzytkownicy')).find((x) => String(x.email).toLowerCase() === email);
+
 const b64url = (bajty) => Buffer.from(bajty).toString('base64url');
 
 /** Rola użytkownika lub null, gdy nie ma dostępu. */
@@ -28,7 +38,7 @@ export async function rolaUzytkownika(email) {
   email = String(email || '').toLowerCase();
   if (!email) return null;
   if (email === wlasciciel()) return 'admin';
-  const u = (await wczytajTabele('uzytkownicy')).find((x) => String(x.email).toLowerCase() === email);
+  const u = await znajdzUzytkownika(email);
   if (!u || u.aktywny === 'nie') return null;
   return u.rola === 'admin' ? 'admin' : 'pracownik';
 }
@@ -49,12 +59,21 @@ export async function zalogujTokenemGoogle(googleToken) {
   }
 
   const email = String(t.email).toLowerCase();
-  const rola = await rolaUzytkownika(email);
-  if (!rola) {
-    await zapiszHistorie(email, 'logowanie', '', 'odmowa', 'brak na liście użytkowników');
-    throw new BladAplikacji('Konto ' + email + ' nie ma dostępu do aplikacji. Poproś administratora o dodanie.', 'brak_dostepu');
+  if (email !== wlasciciel() && kontoFirmowe(email) && !(await znajdzUzytkownika(email))) {
+    try {
+      await zapiszRekord('uzytkownicy', { email, rola: 'pracownik', aktywny: 'tak', imie: '', dodano: terazISO(), dodal: 'pierwsze logowanie' }, email);
+    } catch (e) {
+      if (!(e instanceof BladAplikacji) || e.kod !== 'konflikt') throw e;
+      wyczyscPamiecTabel();   // to samo konto zalogowało się równocześnie w drugiej karcie
+    }
   }
-  const u = (await wczytajTabele('uzytkownicy')).find((x) => String(x.email).toLowerCase() === email);
+  const rola = await rolaUzytkownika(email);
+  const u = await znajdzUzytkownika(email);
+  if (!rola) {
+    await zapiszHistorie(email, 'logowanie', '', 'odmowa', u ? 'konto wyłączone' : 'konto spoza firmy');
+    throw new BladAplikacji(u ? 'Dostęp konta ' + email + ' został wyłączony przez administratora.'
+      : 'Konto ' + email + ' nie ma dostępu do aplikacji. Zaloguj się firmowym kontem Google.', 'brak_dostepu');
+  }
   const imie = (u && u.imie) || email;
   const wygasa = Math.floor(Date.now() / 1000) + KONFIG.SESJA_GODZIN * 3600;
   const tresc = b64url(new TextEncoder().encode(JSON.stringify({ e: email, x: wygasa, n: imie })));

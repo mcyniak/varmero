@@ -55,7 +55,7 @@ export async function widok(el) {
         pole('Notatka wewnętrzna w Varmero (domyślna)', 'NOTATKA_WEWN'),
         pole('Folder na protokoły PDF (link do folderu na Dysku Google)', 'FOLDER_ID', 'Np. folder na dysku współdzielonym. Protokoły trafiają do <folder>/<inwestycja>/<adres>/, chyba że inwestycja ma własny folder. Każdy pracownik musi mieć do niego prawo edycji.', { szerokie: true })))),
     h('div', { class: 'wiersz-akcji', style: { margin: '16px 0 24px' } }, h('button', { class: 'przycisk glowny', onclick: async () => { try { await zapisz(); komunikat('Zapisano ustawienia.', 'ok'); } catch (e) { blad(e); } } }, 'Zapisz ustawienia')),
-    h('div', { class: 'karta' }, h('div', { class: 'karta-tytul' }, h('div', {}, h('h3', {}, 'Użytkownicy'), h('p', {}, 'Tylko osoby z tej listy mogą zalogować się do aplikacji (firmowym kontem Google).'))), uzytkownicyBox),
+    h('div', { class: 'karta' }, h('div', { class: 'karta-tytul' }, h('div', {}, h('h3', {}, 'Użytkownicy'), h('p', {}, 'Nikogo nie trzeba dodawać: każdy loguje się firmowym kontem Google i po pierwszym logowaniu pojawia się tutaj jako pracownik. Możesz zmienić rolę albo wyłączyć dostęp.'))), uzytkownicyBox),
     h('div', { class: 'karta' }, h('div', { class: 'karta-tytul' }, h('div', {}, h('h3', {}, 'Historia operacji'), h('p', {}, 'Ostatnie 300 operacji: kto, co i kiedy zrobił.'))), historiaBox));
 
   async function zapisz() {
@@ -72,21 +72,18 @@ export async function widok(el) {
 
   async function uzytkownicy() {
     const r = await api('uzytkownicy.lista');
-    const nowy = { email: '', rola: 'pracownik' };
+    const zmien = async (x, zmiana) => { try { await api('uzytkownicy.zapisz', { ...x, ...zmiana }); } catch (e) { blad(e); } uzytkownicy().catch(blad); };
     wyczysc(uzytkownicyBox, h('div', { class: 'tabela-kontener' }, h('table', { class: 'tabela' },
       h('thead', {}, h('tr', {}, h('th', {}, 'E-mail'), h('th', {}, 'Rola'), h('th', {}, 'Stan'), h('th', {}, ''))),
       h('tbody', {},
         h('tr', {}, h('td', {}, r.wlasciciel), h('td', {}, 'administrator (właściciel serwera)'), h('td', {}, znaczek('aktywny', 'ok')), h('td', {})),
         r.lista.map((x) => h('tr', {},
-          h('td', {}, x.email), h('td', {}, x.rola === 'admin' ? 'administrator' : 'pracownik'),
+          h('td', {}, x.email), h('td', {}, h('select', { 'aria-label': 'Rola: ' + x.email, style: { height: '32px', padding: '0 8px', borderRadius: '8px', border: '1px solid var(--linia-mocna)', background: '#fff' }, onchange: (e) => zmien(x, { rola: e.target.value }) },
+            h('option', { value: 'pracownik', selected: x.rola !== 'admin' }, 'pracownik'), h('option', { value: 'admin', selected: x.rola === 'admin' }, 'administrator'))),
           h('td', {}, x.aktywny ? znaczek('aktywny', 'ok') : znaczek('wyłączony')),
           h('td', { class: 'wasko' },
-            h('button', { class: 'przycisk duch maly', onclick: async () => { try { await api('uzytkownicy.zapisz', { ...x, aktywny: !x.aktywny }); uzytkownicy(); } catch (e) { blad(e); } } }, x.aktywny ? 'Wyłącz' : 'Włącz'),
-            h('button', { class: 'przycisk duch maly niebezpieczny', onclick: async () => { if (await potwierdz('Usunąć dostęp?', `${x.email} straci dostęp do aplikacji.`, { tak: 'Usuń' })) { try { await api('uzytkownicy.usun', { email: x.email }); uzytkownicy(); } catch (e) { blad(e); } } } }, 'Usuń'))))))),
-      h('div', { class: 'karta-tresc wiersz-akcji' },
-        h('input', { type: 'email', placeholder: 'adres@flexipowergroup.pl', style: { height: '38px', padding: '0 10px', border: '1px solid var(--linia-mocna)', borderRadius: '8px', minWidth: '280px' }, oninput: (e) => { nowy.email = e.target.value; } }),
-        h('select', { style: { height: '38px', borderRadius: '8px', border: '1px solid var(--linia-mocna)' }, onchange: (e) => { nowy.rola = e.target.value; } }, h('option', { value: 'pracownik' }, 'pracownik'), h('option', { value: 'admin' }, 'administrator')),
-        h('button', { class: 'przycisk drugi', onclick: async () => { try { await api('uzytkownicy.zapisz', nowy); komunikat('Dodano ' + nowy.email, 'ok'); uzytkownicy(); } catch (e) { blad(e); } } }, 'Dodaj użytkownika')));
+            h('button', { class: 'przycisk duch maly', onclick: () => zmien(x, { aktywny: !x.aktywny }) }, x.aktywny ? 'Wyłącz' : 'Włącz'),
+            x.firmowe ? null : h('button', { class: 'przycisk duch maly niebezpieczny', onclick: async () => { if (await potwierdz('Usunąć dostęp?', `${x.email} straci dostęp do aplikacji.`, { tak: 'Usuń' })) { try { await api('uzytkownicy.usun', { email: x.email }); uzytkownicy(); } catch (e) { blad(e); } } } }, 'Usuń'))))))));
   }
 
   async function historia() {

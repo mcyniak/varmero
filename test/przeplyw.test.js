@@ -25,16 +25,20 @@ async function konfiguracjaPodstawowa(admin) {
   return { inst, lop, inw };
 }
 
-test('dostęp: tylko zalogowani z listy; administracja tylko dla admina; sekrety zaszyfrowane', async () => {
+test('dostęp: konta firmowe bez dodawania, obce odrzucone; administracja tylko dla admina; sekrety zaszyfrowane', async () => {
   const s = await przygotuj();
   const { wywolaj, admin, env } = s;
   assert.equal((await wywolaj({ akcja: 'rejestr' })).kod, 'sesja');
   assert.equal((await wywolaj({ akcja: 'rejestr', sesja: 'sfałszowana.sesja' })).kod, 'sesja');
-  const obcy = await wywolaj({ akcja: 'logowanie', dane: { googleToken: 'dev:obcy@gmail.com' } });
-  assert.equal(obcy.ok, false);
-  assert.match(obcy.blad, /nie ma dostępu/);
-  ok(await admin('uzytkownicy.zapisz', { email: 'Pracownik@Firma.test', rola: 'pracownik' }));
-  const prac = await zaloguj(s, 'pracownik@firma.test');
+  for (const email of ['obcy@gmail.com', 'x@firma.test.obca.pl', 'x@inna-firma.test', 'x@sub.firma.test']) {
+    const obcy = await wywolaj({ akcja: 'logowanie', dane: { googleToken: 'dev:' + email } });
+    assert.equal(obcy.ok, false, email);
+    assert.match(obcy.blad, /nie ma dostępu/);
+  }
+  const prac = await zaloguj(s, 'Pracownik@Firma.test');   // nikt go wcześniej nie dodał
+  await zaloguj(s, 'pracownik@firma.test');
+  const lista = ok(await admin('uzytkownicy.lista')).lista;
+  assert.deepEqual(lista.map((x) => [x.email, x.rola, x.aktywny, x.firmowe]), [['pracownik@firma.test', 'pracownik', true, true]]);
   assert.equal((await prac('rejestr')).ok, true);
   assert.equal((await prac('ustawienia.pobierz')).kod, 'brak_dostepu');
   const ust = ok(await admin('ustawienia.pobierz'));
@@ -47,6 +51,10 @@ test('dostęp: tylko zalogowani z listy; administracja tylko dla admina; sekrety
   assert.equal(wBazie.includes('atrapa'), false);
   ok(await admin('uzytkownicy.zapisz', { email: 'pracownik@firma.test', rola: 'pracownik', aktywny: false }));
   assert.equal((await prac('rejestr')).kod, 'brak_dostepu', 'wyłączenie konta działa od razu');
+  const wylaczony = await wywolaj({ akcja: 'logowanie', dane: { googleToken: 'dev:pracownik@firma.test' } });
+  assert.match(wylaczony.blad || '', /wyłączony/, 'ponowne logowanie nie przywraca wyłączonego konta');
+  env.DOMENY_FIRMOWE = '';
+  assert.equal((await wywolaj({ akcja: 'logowanie', dane: { googleToken: 'dev:nowy@firma.test' } })).ok, false, 'bez ustawionej domeny nikt nie wchodzi automatycznie');
 });
 
 test('logowanie bez zgody na Dysk jest odrzucane; obce źródło zapytania też', async () => {

@@ -23,6 +23,8 @@ crons = ["17 * * * *"]
 GOOGLE_CLIENT_ID = "460087887322-dcbpakdmkhor2ahf8tlap11ban8ic6gj.apps.googleusercontent.com"
 # Źródła, z których strona może wołać API (własny adres Workera jest dozwolony zawsze).
 DOZWOLONE_ZRODLA = "https://mcyniak.github.io,http://localhost:5173,http://127.0.0.1:5173"
+# Konta Google z tych domen (po przecinku) mają dostęp bez dodawania – jako pracownik.
+DOMENY_FIRMOWE = "flexipowergroup.pl"
 STRONA = "https://mcyniak.github.io/varmero/"
 # Limit zapytań do usług zewnętrznych na jedno wywołanie. Plan darmowy Workers: 50 → 45.
 # Po przejściu na Workers Paid ustaw "900" (szybsze uzupełnianie danych urządzeń).
